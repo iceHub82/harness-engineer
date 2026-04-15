@@ -329,40 +329,83 @@ Because you are both Architect and Operator, define explicit triggers for switch
 
 ## Handoff to BMAD and Superpowers
 
-Once the harness audit is complete, produce a readiness summary:
+**Critical warning**: this skill is designed to produce artifacts, not just conversation. A common failure mode is using the phases as a discussion framework and then moving on — treating "sounds good" from the developer as permission to proceed before concrete outputs exist. It is not. The developer approving the framework is not the same as the harness being ready.
 
-### New Project readiness
-All five phases should be at least designed before handing off to BMAD and Superpowers:
-
-1. **Legibility**: Monorepo / structured logs / local reproducibility planned ✅/❌
-2. **Bottlenecks**: All stages designed to run at or below implementation speed ✅/❌
-3. **Validation pipeline**: CI + automated deployment + feature flags in place ✅/❌
-4. **SOPs**: CLAUDE.md written with architecture constraints and forbidden patterns ✅/❌
-5. **Self-healing loop**: Error alerting and daily health check active ✅/❌
-
-If any item is ❌, build it before letting agents write production code.
-
-### Existing Codebase readiness
-A different bar — not all or nothing, but prioritised:
-
-1. **Critical blockers** (must fix before scaling agent use):
-   - No CI at all → add typecheck + unit tests before next agent PR
-   - No SOPs / CLAUDE.md → extract and write before next agent session
-   - No error alerting → add Sentry before next production deploy
-
-2. **High priority** (fix within two weeks):
-   - Manual deployment steps
-   - No feature flags
-   - Stale or incomplete CLAUDE.md
-
-3. **Medium priority** (fix within a month):
-   - Fragmented codebase (long-term legibility)
-   - Missing E2E tests
-   - No auto-triage
-
-The developer can proceed to BMAD and Superpowers once critical blockers are resolved. The rest can be improved incrementally while shipping.
+Do not hand off to BMAD or Superpowers until the required artifacts below exist as actual files.
 
 ---
+
+### Required artifacts before handoff
+
+These must exist as real, written files — not as discussed intentions:
+
+**1. CLAUDE.md** (Phase 4 output)
+Must contain at minimum:
+- Architecture overview and module boundaries
+- Required patterns
+- Forbidden patterns
+- Security constraints
+- Definition of done
+
+If it doesn't exist yet, write it now before proceeding. Do not scaffold it later as part of project setup — write it as a deliberate harness artifact first.
+
+**2. Pipeline config** (Phase 3 output)
+For new projects: a CI configuration file (GitHub Actions, Azure DevOps, etc.) must exist with at minimum typecheck + unit tests before any agent writes production code. If the stack isn't decided yet, document the pipeline shape in a `harness/pipeline.md` file.
+
+For existing codebases: a gap list documenting which gates exist and which are missing, with a sequenced retrofit plan.
+
+**3. Mode switch protocol** (Phase 6 output — solo only)
+Must be written into `CLAUDE.md` or a `harness/mode-switch.md` file. Not mentioned verbally. Written down.
+
+**4. Readiness checklist** (this section)
+Produced at the end of this skill session and presented to the developer for explicit sign-off. The developer must confirm each item — not just approve the overall discussion.
+
+---
+
+### New Project readiness checklist
+
+Present this to the developer. Each item requires an explicit ✅ or ❌ before handoff:
+Harness Readiness — New Project
+[ ] CLAUDE.md written with architecture constraints, forbidden patterns, definition of done
+[ ] Pipeline config exists with at minimum typecheck + unit tests
+[ ] Automated deployment designed (even if not fully implemented)
+[ ] Feature flag approach decided
+[ ] Error alerting approach decided (Sentry / CloudWatch / equivalent)
+[ ] Mode switch protocol written into CLAUDE.md or harness/mode-switch.md
+[ ] Legibility decisions documented (monorepo vs multi-repo, logging format, local dev setup)
+Sign-off: proceed to BMAD only after all items are ✅ or have an explicit decision to defer with a written reason.
+
+If any item is ❌ with no deferral reason, stop and build it before proceeding.
+
+---
+
+### Existing Codebase readiness checklist
+
+Present this to the developer. Critical blockers must be ✅ before handoff:
+Harness Readiness — Existing Codebase
+CRITICAL BLOCKERS (must be ✅ before any agent writes production code):
+[ ] CLAUDE.md exists and contains actual architecture constraints (not just generic instructions)
+[ ] CI exists with at minimum typecheck + unit tests running on every PR
+[ ] Error alerting exists (even basic Sentry + email)
+HIGH PRIORITY (resolve within two weeks, can proceed but must track):
+[ ] Deployment is automated
+[ ] Feature flags exist for new features
+[ ] CLAUDE.md is current (not describing how the project used to work)
+MEDIUM PRIORITY (improve incrementally):
+[ ] E2E tests in CI
+[ ] Structured JSON logging
+[ ] Auto-triage for production errors
+Sign-off: proceed to BMAD only after all CRITICAL BLOCKERS are ✅.
+
+---
+
+### The "sounds good" trap
+
+If the developer responds to the harness overview with "sounds good," "let's proceed," or similar — stop and clarify:
+
+*"Before we move to BMAD, I need to produce the actual harness artifacts: CLAUDE.md, a pipeline config, and a mode-switch protocol. These need to exist as files, not just as discussed intentions. Shall I draft them now?"*
+
+This is not optional. The purpose of this skill is to produce gating artifacts. Discussion without deliverables is not harness engineering.
 
 ## Scaling to Teams
 

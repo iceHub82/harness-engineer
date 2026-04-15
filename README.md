@@ -123,21 +123,35 @@ Run a harness engineering audit on this project
 
 ## What You Get
 
-At the end of a session, the skill produces:
+The skill produces **artifacts**, not just conversation. These must exist as actual files before handoff to BMAD or Superpowers:
 
 **For new projects:**
-- A legibility plan (monorepo structure, logging format, local dev setup)
-- A bottleneck-free pipeline design
-- A CI/CD pipeline blueprint for your stack
-- A `CLAUDE.md` template with architecture constraints
-- A self-healing loop implementation plan
-- A personal mode-switch protocol
+- `CLAUDE.md` — architecture constraints, forbidden patterns, definition of done
+- A pipeline config (CI yaml or `harness/pipeline.md`) — at minimum typecheck + unit tests
+- `harness/mode-switch.md` or mode-switch protocol written into CLAUDE.md
+- A signed readiness checklist confirming all items before proceeding
 
 **For existing codebases:**
-- A scored audit of current state across all five dimensions
-- A prioritised list of critical blockers vs. incremental improvements
-- Specific gap-filling instructions for your actual stack
-- An extracted and formalised `CLAUDE.md` based on your existing implicit rules
+- A scored audit across all five dimensions with ✅ / ⚠️ / ❌ per item
+- A critical blockers list — items that must be resolved before agents write production code
+- A gap-filling plan with sequenced priorities
+- An extracted and formalised CLAUDE.md based on existing implicit rules
+
+---
+
+## Known Limitations
+
+This skill was tested in practice and demonstrated a specific failure mode worth being honest about.
+
+**The conversation trap**: it is easy to use the six phases as a discussion framework and then move on — treating the developer's "sounds good" as permission to proceed to BMAD or Superpowers before any concrete artifacts exist. This is wrong. Discussion without deliverables is not harness engineering.
+
+The v1.1 update addresses this directly. The skill now:
+- Warns explicitly about the "sounds good" trap
+- Requires three concrete artifacts before handoff (CLAUDE.md, pipeline config, mode-switch protocol)
+- Presents a signed readiness checklist the developer must explicitly approve
+- Distinguishes between approving the framework and completing the harness
+
+If you use this skill and find yourself in BMAD before those files exist — you did not finish the harness. Go back.
 
 ---
 
