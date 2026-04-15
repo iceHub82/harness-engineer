@@ -40,7 +40,7 @@ When you activate this skill, it walks you through six phases:
 
 3. **Validation Harness Design** — What gates must exist before agent code reaches production? Designs a deterministic CI/CD pipeline with AI review passes and feature flags.
 
-4. **SOP Definition** — What does the agent need to know before it starts? Builds or audits your `CLAUDE.md` and task prompt structure.
+4. **SOP Definition, ADRs, and Spec-Driven Development** — What does the agent need to know and why? Builds or audits your `CLAUDE.md`, captures architectural decisions as ADRs so agents know *why* rules exist, and establishes a spec-driven development workflow so agents implement the right thing before writing a line of code.
 
 5. **Self-Healing Loop Design** — What happens when things go wrong at 3am? Designs error detection, triage, and auto-resolution.
 

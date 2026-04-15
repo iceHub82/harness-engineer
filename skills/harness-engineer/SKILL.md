@@ -197,27 +197,28 @@ Audit what pipeline gates currently exist, then retrofit in priority order:
 
 ---
 
-## Phase 4: SOP Definition
+## Phase 4: SOP Definition, ADRs, and Spec-Driven Development
 
-Ask: *What does the agent need to know before it starts?*
+Ask: *What does the agent need to know before it starts — and why?*
 
-Agents repeat mistakes when constraints aren't explicit. Every recurring mistake is a missing or unclear SOP.
+This phase has three distinct components that work together:
 
-### Architecture constraints (for any CLAUDE.md)
+1. **SOPs** — the rules agents must follow
+2. **ADRs** — why those rules exist
+3. **Spec-driven development** — how tasks are structured before agents implement them
+
+Agents repeat mistakes when constraints aren't explicit. But they also make subtle wrong turns when they don't understand *why* a constraint exists — because they can't distinguish a rule that's load-bearing from one that's outdated. ADRs fix this. Spec-driven development ensures agents implement the right thing before writing a single line of code.
+
+---
+
+### Part A: SOP Definition
+
+#### Architecture constraints (for any CLAUDE.md)
 - What patterns are required? (e.g. repository pattern, naming conventions)
 - What is explicitly forbidden? (e.g. no direct DB calls from controllers)
 - What are the security boundaries the agent must never cross?
 
-### Well-formed task prompt structure
-```
-Goal: [what success looks like]
-Codebase context: [which files/modules are relevant]
-Constraints: [what must not change, what patterns to follow]
-Tests required: [what must be verified before PR]
-Definition of done: [how to know it's complete]
-```
-
-### 🆕 New Project — Prescriptive mode
+#### 🆕 New Project — Prescriptive mode
 Write SOPs before the agent starts. Produce a CLAUDE.md that includes:
 - Architecture overview and module boundaries
 - Required patterns and naming conventions
@@ -227,7 +228,7 @@ Write SOPs before the agent starts. Produce a CLAUDE.md that includes:
 
 The agent reads this at the start of every session. It is the most leverage you have over output quality.
 
-### 🔧 Existing Codebase — Diagnostic mode
+#### 🔧 Existing Codebase — Diagnostic mode
 SOPs must be **extracted**, not invented. Work through:
 
 **Step 1: Mine recurring mistakes**
@@ -248,7 +249,126 @@ SOPs must be **extracted**, not invented. Work through:
 **Step 4: Write or update CLAUDE.md**
 Start with the highest-impact missing constraints based on steps 1-3. Commit it like code — it is code.
 
-**Output**: A new or updated CLAUDE.md, plus a structured task prompt template for the developer's most common agent task type.
+---
+
+### Part B: Architecture Decision Records (ADRs)
+
+CLAUDE.md tells agents *what* the rules are. ADRs tell agents *why* they exist.
+
+This matters because an agent that doesn't know why a decision was made will:
+- Silently contradict it when the context seems different
+- Refactor it away when "cleaning up"
+- Propose alternatives that were already considered and rejected
+
+An ADR doesn't need to be long. It needs to answer four questions:
+
+```markdown
+# ADR-001: [Decision title]
+
+## Status
+Accepted / Superseded by ADR-XXX / Deprecated
+
+## Context
+What situation or problem drove this decision?
+What constraints existed at the time?
+
+## Decision
+What was decided? State it clearly in one or two sentences.
+
+## Alternatives considered
+What other options were evaluated and why were they rejected?
+
+## Consequences
+What are the trade-offs accepted? What becomes easier? What becomes harder?
+What future decisions does this constrain?
+```
+
+Store ADRs in `docs/decisions/` or `adr/`. Reference them from CLAUDE.md:
+
+```markdown
+## Architecture Decisions
+Key decisions are recorded in docs/decisions/. Before proposing architectural
+changes, read the relevant ADRs — especially around [auth, data layer, deployment].
+Do not refactor patterns that have an accepted ADR without explicit instruction.
+```
+
+#### 🆕 New Project — Prescriptive mode
+Write at least one ADR before agents start — the most fundamental architectural decision for this project (monorepo vs multi-repo, chosen framework, auth approach, data layer). More will accumulate as the project evolves.
+
+Establish the `docs/decisions/` folder and numbering convention upfront. Future ADRs are written *before* a significant decision is implemented, not after.
+
+#### 🔧 Existing Codebase — Diagnostic mode
+Extract ADRs from implicit knowledge:
+
+**Step 1: Identify the three most consequential architectural decisions in the codebase**
+- What would cause the most damage if an agent reversed it?
+- What patterns exist that a new developer would find surprising?
+- What decisions have caused the most friction when violated?
+
+**Step 2: Write a retroactive ADR for each**
+For existing decisions, the Context field should explain what constraints existed *at the time* — not the current state. The goal is to help an agent understand why, not just what.
+
+**Step 3: Add ADR reference to CLAUDE.md**
+Point agents to the decisions folder so they consult it before proposing architectural changes.
+
+---
+
+### Part C: Spec-Driven Development
+
+Before any agent implements a feature or fix, a spec must exist and be approved.
+
+A spec is not a vague description. It is a precise, testable definition of what done looks like — written before implementation begins, approved by you before the agent starts.
+
+#### Well-formed spec structure
+
+```markdown
+# Spec: [Feature or fix name]
+
+## Goal
+What problem does this solve? One or two sentences.
+
+## Scope
+What is explicitly IN scope for this task?
+What is explicitly OUT of scope?
+
+## Acceptance criteria
+- [ ] Criterion 1 (testable, specific)
+- [ ] Criterion 2
+- [ ] Criterion 3
+
+## Constraints
+- Must follow [pattern] from CLAUDE.md
+- Must not change [module/file/interface]
+- Must maintain backwards compatibility with [X]
+
+## Definition of done
+- All acceptance criteria pass
+- Tests written and passing
+- No new lint or typecheck errors
+- CLAUDE.md updated if architecture changed
+```
+
+#### The approval gate
+The spec must be presented to the developer and explicitly approved before the agent begins implementation. "Looks good" is not approval. The developer must confirm each acceptance criterion is correct and the scope boundaries are right.
+
+This is the point where you catch misunderstandings — not after the agent has written 300 lines of code.
+
+#### 🆕 New Project — Prescriptive mode
+Establish the spec template in `docs/specs/` before the first feature. Every agent task starts with a spec. No spec = no implementation.
+
+Store completed specs alongside ADRs — they become the project's decision history.
+
+#### 🔧 Existing Codebase — Diagnostic mode
+Introduce spec-driven development incrementally:
+- Start with the next significant feature or refactor
+- Don't retroactively spec existing code
+- Build the habit before making it mandatory
+
+If agents are currently being given vague prompts and producing inconsistent output, a spec template is the single highest-leverage fix.
+
+---
+
+**Output**: A CLAUDE.md with architecture constraints, at least one ADR for the most consequential existing decision, a spec template for the developer's most common task type, and a structured task prompt that references both.
 
 ---
 
