@@ -1,0 +1,25 @@
+{
+  "name": "harness-engineer",
+  "version": "1.0.0",
+  "description": "Pre-flight audit for AI-driven development. Activates before BMAD and Superpowers to answer: is your system actually ready for agents to build in? Covers codebase legibility, pipeline validation gates, SOP definition, self-healing loops, and solo developer mode-switching. Works in prescriptive mode for new projects and diagnostic mode for existing codebases.",
+  "author": {
+    "name": "Örvar Karlsson",
+    "url": "https://github.com/iceHub82"
+  },
+  "license": "MIT",
+  "keywords": [
+    "harness-engineering",
+    "agent-readiness",
+    "ai-first",
+    "devops",
+    "solo-developer",
+    "claude-code",
+    "workflow",
+    "pipeline",
+    "sop"
+  ],
+  "category": "productivity",
+  "components": {
+    "skills": ["skills/harness-engineer/"]
+  }
+}
