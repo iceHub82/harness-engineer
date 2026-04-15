@@ -1,4 +1,4 @@
-# harness-engineer
+# Harness-engineer
 
 > *A Claude Code skill that asks the hard questions before agents touch your codebase.*
 
